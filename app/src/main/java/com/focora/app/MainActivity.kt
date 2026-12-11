@@ -533,6 +533,11 @@ fun FocusScreen(padding: PaddingValues) {
         label = "timer_progress"
     )
 
+    // Получаем цвета до Canvas
+    val trackColor = MaterialTheme.colorScheme.surfaceVariant
+    val progressColor = MaterialTheme.colorScheme.primary
+    val textColor = MaterialTheme.colorScheme.onSurfaceVariant
+
     Column(
         Modifier
             .fillMaxSize()
@@ -554,7 +559,7 @@ fun FocusScreen(padding: PaddingValues) {
         Text(
             "Выдели время для одной задачи.",
             Modifier.fillMaxWidth(),
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            color = textColor
         )
 
         Spacer(Modifier.height(35.dp))
@@ -569,7 +574,7 @@ fun FocusScreen(padding: PaddingValues) {
                 val stroke = 13.dp.toPx()
 
                 drawArc(
-                    color = MaterialTheme.colorScheme.surfaceVariant,
+                    color = trackColor,
                     startAngle = -90f,
                     sweepAngle = 360f,
                     useCenter = false,
@@ -577,7 +582,7 @@ fun FocusScreen(padding: PaddingValues) {
                 )
 
                 drawArc(
-                    color = accents[0],
+                    color = progressColor,
                     startAngle = -90f,
                     sweepAngle = 360f * progress.coerceIn(0f, 1f),
                     useCenter = false,
@@ -607,7 +612,7 @@ fun FocusScreen(padding: PaddingValues) {
                         if (running) "ИДЁТ ФОКУС" else "ВРЕМЯ ФОКУСА",
                         fontSize = 11.sp,
                         letterSpacing = 1.5.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = textColor
                     )
                 }
             }
@@ -669,161 +674,5 @@ fun FocusScreen(padding: PaddingValues) {
         ) {
             Text("Сбросить")
         }
-    }
-}
-
-@Composable
-fun StatsScreen(padding: PaddingValues) {
-
-    Column(
-        Modifier
-            .fillMaxSize()
-            .padding(padding)
-            .verticalScroll(rememberScrollState())
-            .padding(22.dp)
-    ) {
-
-        Text(
-            "Статистика",
-            fontSize = 31.sp,
-            fontWeight = FontWeight.Bold
-        )
-
-        Spacer(Modifier.height(15.dp))
-
-        Text(
-            "Твой прогресс будет отображаться здесь.",
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-
-        Spacer(Modifier.height(20.dp))
-
-        InfoCard(
-            "Фокус-сессии",
-            "История концентрации",
-            Icons.Default.Timer
-        )
-
-        InfoCard(
-            "Экранное время",
-            "Время использования приложений",
-            Icons.Default.PhoneAndroid
-        )
-
-        InfoCard(
-            "Привычки",
-            "Твоя динамика по дням",
-            Icons.Default.TrendingUp
-        )
-    }
-}
-
-@Composable
-fun SettingsScreen(
-    padding: PaddingValues,
-    theme: String,
-    accent: Int,
-    onThemeChange: (String) -> Unit,
-    onAccentChange: (Int) -> Unit
-) {
-
-    Column(
-        Modifier
-            .fillMaxSize()
-            .padding(padding)
-            .verticalScroll(rememberScrollState())
-            .padding(22.dp)
-    ) {
-
-        Text(
-            "Настройки",
-            fontSize = 31.sp,
-            fontWeight = FontWeight.Bold
-        )
-
-        Spacer(Modifier.height(25.dp))
-
-        Text("ТЕМА ОФОРМЛЕНИЯ", fontWeight = FontWeight.Bold)
-
-        Spacer(Modifier.height(12.dp))
-
-        listOf(
-            "system" to "Системная",
-            "light" to "Светлая",
-            "dark" to "Тёмная"
-        ).forEach { (value, label) ->
-
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .clickable { onThemeChange(value) }
-                    .padding(vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-
-                Text(label, Modifier.weight(1f))
-
-                RadioButton(
-                    selected = theme == value,
-                    onClick = { onThemeChange(value) }
-                )
-            }
-        }
-
-        Spacer(Modifier.height(25.dp))
-
-        Text("АКЦЕНТНЫЙ ЦВЕТ", fontWeight = FontWeight.Bold)
-
-        Spacer(Modifier.height(15.dp))
-
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            accents.forEachIndexed { index, color ->
-
-                val selected = accent == index
-
-                val size by animateDpAsState(
-                    if (selected) 43.dp else 36.dp,
-                    animationSpec = spring(),
-                    label = "accent_size"
-                )
-
-                Box(
-                    Modifier
-                        .size(45.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Box(
-                        Modifier
-                            .size(size)
-                            .background(color, CircleShape)
-                            .clickable { onAccentChange(index) }
-                    )
-
-                    if (selected) {
-                        Icon(
-                            Icons.Default.Check,
-                            null,
-                            Modifier.size(18.dp),
-                            tint = Color.White
-                        )
-                    }
-                }
-            }
-        }
-
-        Spacer(Modifier.height(30.dp))
-
-        InfoCard(
-            "FOCORA 1.0",
-            "Центр твоей концентрации",
-            Icons.Default.Info
-        )
-
-        Text(
-            "Настройки сохраняются на устройстве.",
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
     }
 }
