@@ -4,18 +4,17 @@ on:
   push:
     branches:
       - main
-
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
+      - name: Checkout
         uses: actions/checkout@v4
 
       - name: Setup Java
@@ -29,7 +28,7 @@ jobs:
         with:
           gradle-version: '8.13'
 
-      - name: Install Android SDK components
+      - name: Install Android SDK
         run: |
           yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses
           $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager \
@@ -37,13 +36,18 @@ jobs:
             "platforms;android-36" \
             "build-tools;36.0.0"
 
-      - name: Build FOCORA APK
+      - name: Build APK
         run: gradle :app:assembleDebug
 
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
+      - name: Rename APK
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk FOCORA.apk
+
+      - name: Upload APK to GitHub Releases
+        uses: softprops/action-gh-release@v2
         with:
-          name: FOCORA-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
-          retention-days: 14
-  
+          tag_name: focora-build-${{ github.run_number }}
+          name: FOCORA Build ${{ github.run_number }}
+          prerelease: true
+          files: FOCORA.apk
+          fail_on_unmatched_files: true
